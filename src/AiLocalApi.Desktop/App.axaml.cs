@@ -47,7 +47,12 @@ public partial class App : Application
             catch (Exception error)
             {
                 desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
-                desktop.MainWindow = new Window { Title = "AiLocalApi · 启动失败", Width = 640, Height = 240, Content = new TextBlock { Text = $"无法打开数据目录或数据库。请检查 AILOCAL_DATA 路径与权限，使用兼容的应用版本。\n\n{error.Message}", TextWrapping = Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(24) } };
+                desktop.MainWindow = new Window { Title = "AiLocalApi · 启动失败", Width = 640, Height = 240, Content = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(24), Spacing = 12, Children =
+                {
+                    new TextBlock { Text = "无法打开工作台", Classes = { "heading" } },
+                    new TextBlock { Text = "请检查数据目录（AILOCAL_DATA）的路径和写入权限，并确认应用版本与数据库兼容。", Classes = { "label" } },
+                    new SelectableTextBlock { Text = error.Message, TextWrapping = Avalonia.Media.TextWrapping.Wrap }
+                } } } };
                 desktop.MainWindow.Show(); return;
             }
             var menu = new NativeMenu();
@@ -64,7 +69,12 @@ public partial class App : Application
             var pause = new NativeMenuItem("暂停接单") { ToggleType = NativeMenuItemToggleType.CheckBox };
             pause.Click += (_, _) => api.Paused = pause.IsChecked; menu.Add(pause);
             menu.Add(new NativeMenuItemSeparator());
-            var quit = new NativeMenuItem("退出"); quit.Click += async (_, _) => await ExitAsync(); menu.Add(quit);
+            menu.NeedsUpdate += (_, _) =>
+            {
+                pause.IsChecked = api.Paused;
+                startup.IsChecked = LoginStartup.Enabled;
+            };
+            var quit = new NativeMenuItem("退出应用及 API"); quit.Click += async (_, _) => await ExitAsync(); menu.Add(quit);
             tray = new TrayIcon { ToolTipText = "AiLocalApi · 本地语音转写", Menu = menu, Icon = new WindowIcon(Path.Combine(AppContext.BaseDirectory, "app.ico")), IsVisible = true };
             tray.Clicked += (_, _) => ShowWindow();
             TrayIcon.SetIcons(this, new TrayIcons { tray });

@@ -22,7 +22,8 @@ public sealed class ApplicationService : IAsyncDisposable
     private readonly SemaphoreSlim execution = new(1);
     private readonly SemaphoreSlim ingestion = new(1);
     private CancellationTokenSource? activeCancellation;
-    private string? activeJob;
+    private volatile string? activeJob;
+    public bool IsExecutingJob(string id) => activeJob == id;
     private IDisposable? modelLease;
     private string? backend;
     private string? loadedComputeType;
@@ -82,7 +83,7 @@ public sealed class ApplicationService : IAsyncDisposable
                     if (length == 0) throw new AppException("empty_audio", "音频为空。");
                 }
                 token.ThrowIfCancellationRequested();
-                var now = DateTimeOffset.UtcNow; var job = new Job(id, model.Id, input, options, "queued", "queued", now, now, Engine: model.Engine);
+                var now = DateTimeOffset.UtcNow; var job = new Job(id, model.Id, input, options, "queued", "queued", now, now, Engine: model.Engine, FileName: Path.GetFileName(name));
                 Store.AddJob(job, settings.MaxQueued); accepted = true; wake.Writer.TryWrite(true); return job;
             }
         }
@@ -187,13 +188,15 @@ public sealed class ApplicationService : IAsyncDisposable
     }
     public async Task UnloadAsync()
     {
-        if (!await execution.WaitAsync(0)) throw new AppException("model_busy", "任务正在执行，结束后才能卸载模型。", 409);
+        if (!await execution.WaitAsync(TimeSpan.FromMilliseconds(200))) throw new AppException("model_busy", "任务正在执行，结束后才能卸载模型。", 409);
         try { await UnloadCoreAsync(); } finally { execution.Release(); }
     }
     internal async Task<string> RunModelDiagnosticAsync(Func<CancellationToken, Task<string>> diagnostic, CancellationToken token)
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, stop.Token);
-        if (!await execution.WaitAsync(0, linked.Token)) throw new AppException("model_busy", "任务正在执行，请结束后再测试推理后端。", 409);
+        // Allow a brief idle queue check to finish before reporting that the engine is busy.
+        if (!await execution.WaitAsync(TimeSpan.FromMilliseconds(200), linked.Token))
+            throw new AppException("model_busy", "引擎正忙，请等待当前转写或测试结束后重试。", 409);
         try { await UnloadCoreAsync(); return await diagnostic(linked.Token); }
         finally { execution.Release(); }
     }

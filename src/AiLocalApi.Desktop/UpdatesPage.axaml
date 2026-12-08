@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:conv="using:Avalonia.Data.Converters" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AiLocalApi.Desktop" x:Class="AiLocalApi.Desktop.UpdatesPage" x:DataType="local:MainViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="12">
+    <TextBlock Text="版本与更新" Classes="heading"/>
+    <ScrollViewer Grid.Row="1"><StackPanel Spacing="12" Margin="0,0,16,8">
+      <Border Classes="card"><StackPanel Spacing="10">
+        <TextBlock Text="当前版本" Classes="label"/>
+        <TextBlock Text="{Binding VersionLabel}" FontSize="24" FontWeight="SemiBold"/>
+        <SelectableTextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"/>
+        <TextBlock IsVisible="{Binding IsPackaged}" Text="每六小时自动检查一次。更新会等待当前转写完成，再短暂重启 API。排队任务将继续处理。" Classes="label"/>
+        <Button IsVisible="{Binding IsPackaged}" IsEnabled="{Binding CanUpdate}" Content="检查并安全更新" Classes="primary" Command="{Binding CheckUpdateCommand}"/>
+        <SelectableTextBlock IsVisible="{Binding UpdateNotes, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" Text="{Binding UpdateNotes}" TextWrapping="Wrap"/>
+      </StackPanel></Border>
+      <Border Classes="card"><StackPanel Spacing="12">
+        <TextBlock Text="安装信息" Classes="section"/>
+        <StackPanel Spacing="4"><TextBlock Text="程序目录" Classes="label"/><SelectableTextBlock Text="{Binding ProgramDirectory}" TextWrapping="Wrap"/></StackPanel>
+        <StackPanel Spacing="4"><TextBlock Text="数据目录" Classes="label"/><SelectableTextBlock Text="{Binding DataDirectory}" TextWrapping="Wrap"/></StackPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding IsPackaged}"><TextBlock Text="更新源" Classes="label"/><SelectableTextBlock Text="{Binding UpdateSource}" TextWrapping="Wrap"/></StackPanel>
+      </StackPanel></Border>
+    </StackPanel></ScrollViewer>
+  </Grid>
+</UserControl>

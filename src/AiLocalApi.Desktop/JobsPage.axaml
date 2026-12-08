@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AiLocalApi.Desktop" x:Class="AiLocalApi.Desktop.JobsPage" x:DataType="local:MainViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="16">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Spacing="4">
+        <TextBlock Text="转写任务" Classes="heading"/>
+        <TextBlock Text="{Binding TranscriptionHint}" Classes="label"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding HasDefaultModel}">
+        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="108" AutomationProperties.Name="音频语言">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="local:LanguageChoice"><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Classes="primary" Content="选择音频" Command="{Binding AddAudioCommand}" IsEnabled="{Binding !Paused}"/>
+      </StackPanel>
+      <Button Grid.Column="1" IsVisible="{Binding ShowModelShortcut}" Classes="primary" Content="前往模型库" Command="{Binding OpenModelsCommand}"/>
+    </Grid>
+    <Border Grid.Row="1" Classes="card" IsVisible="{Binding !HasJobs}">
+      <StackPanel MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+        <Border Width="76" Height="76" CornerRadius="22" Background="#E0F2E9" HorizontalAlignment="Center">
+          <PathIcon Data="{StaticResource WaveMark}" Width="39" Height="39" Foreground="{StaticResource Accent}"/>
+        </Border>
+        <TextBlock Text="{Binding EmptyJobsTitle}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+        <TextBlock Text="{Binding EmptyJobsHint}" Classes="label" TextAlignment="Center"/>
+        <Button Content="前往模型库" IsVisible="{Binding !HasDefaultModel}" Classes="primary" HorizontalAlignment="Center" Margin="0,4,0,0" Command="{Binding OpenModelsCommand}"/>
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="4*,6*" ColumnSpacing="14" IsVisible="{Binding HasJobs}">
+      <Border Classes="card" Padding="12">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+          <Grid ColumnDefinitions="*,Auto" Margin="4,2">
+            <TextBlock Text="任务记录" Classes="section"/>
+            <TextBlock Grid.Column="1" Text="{Binding PageLabel}" Classes="label" VerticalAlignment="Center"/>
+          </Grid>
+          <ListBox Grid.Row="1" ItemsSource="{Binding Jobs}" SelectedItem="{Binding SelectedJob}" AutomationProperties.Name="任务记录">
+            <ListBox.ItemTemplate><DataTemplate x:DataType="local:JobRow">
+              <StackPanel Margin="2,6" Spacing="5">
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip.Tip="{Binding Title}"/>
+                <WrapPanel>
+                  <Border Classes="status" Classes.done="{Binding Completed}" Classes.failed="{Binding NeedsAttention}" Margin="0,0,6,0">
+                    <TextBlock Text="{Binding StateLabel}" FontSize="12"/>
+                  </Border>
+                  <TextBlock Text="{Binding Metadata}" Classes="label" VerticalAlignment="Center"/>
+                </WrapPanel>
+              </StackPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowPagination}">
+            <Button Content="上一页" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanPrevious}"/>
+            <Button Content="下一页" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanNext}"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Classes="card">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{Binding SelectedJob.Title}" Classes="section" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Content="复制文本" Command="{Binding CopyTranscriptCommand}" IsVisible="{Binding CanExport}"/>
+          </Grid>
+          <Border Grid.Row="1" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Line}" Padding="0,0,0,9">
+            <TextBlock Text="{Binding SelectedJob.Metadata, StringFormat='转写结果  ·  {0}'}" Classes="label" ToolTip.Tip="{Binding SelectedJob.Id}"/>
+          </Border>
+          <ScrollViewer Grid.Row="2"><SelectableTextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="15" LineHeight="24"/></ScrollViewer>
+          <WrapPanel Grid.Row="3">
+            <Button Content="取消任务" Command="{Binding CancelJobCommand}" IsVisible="{Binding CanCancelJob}"/>
+            <Button Content="{Binding RetryLabel}" Command="{Binding RetryJobCommand}" IsVisible="{Binding SelectedJob.Retryable}" IsEnabled="{Binding CanRetryJob}" Margin="0,0,8,0"/>
+            <Button Content="复制任务信息" Command="{Binding CopyJobDetailsCommand}" IsVisible="{Binding SelectedJob.Retryable}"/>
+            <ComboBox ItemsSource="{Binding Formats}" SelectedValue="{Binding ExportFormat}" SelectedValueBinding="{ReflectionBinding Format}" DisplayMemberBinding="{ReflectionBinding Label}" IsVisible="{Binding CanExport}" AutomationProperties.Name="导出格式" MinWidth="118" Margin="0,0,8,0"/>
+            <Button Content="导出结果" Classes="primary" Command="{Binding ExportCommand}" IsVisible="{Binding CanExport}"/>
+          </WrapPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

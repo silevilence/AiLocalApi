@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AiLocalApi.Desktop" x:Class="AiLocalApi.Desktop.SettingsPage" x:DataType="local:MainViewModel">
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+    <TextBlock Text="设置" Classes="heading"/>
+    <ScrollViewer Grid.Row="1" x:Name="SettingsScroll">
+      <StackPanel Spacing="12" Margin="0,0,16,8">
+        <Border Classes="card"><StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="本地 API" Classes="section"/><TextBlock Grid.Column="1" Text="{Binding LiveEndpoint}" Classes="label"/></Grid>
+          <TextBlock Text="监听端口" Classes="label"/>
+          <Grid ColumnDefinitions="160,Auto" ColumnSpacing="8">
+            <NumericUpDown Value="{Binding Port}" Minimum="1024" Maximum="65535" FormatString="0" AutomationProperties.Name="API 端口" IsEnabled="{Binding !RestartApiCommand.IsRunning}"/>
+            <Button Grid.Column="1" Content="应用端口并重启 API" Command="{Binding RestartApiCommand}" IsEnabled="{Binding !SaveSettingsCommand.IsRunning}"/>
+          </Grid>
+          <SelectableTextBlock Text="{Binding RestartResult}" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+          <Expander Header="调用示例" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="8">
+              <SelectableTextBlock Text="{Binding ApiExample}" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="API 调用示例"/>
+              <TextBlock Text="whisper-1 使用当前默认模型。客户端权限可在「API 密钥」中管理。" Classes="label"/>
+              <Button Content="复制调用示例" Command="{Binding CopyExampleCommand}"/>
+            </StackPanel>
+          </Expander>
+        </StackPanel></Border>
+        <Border Classes="card"><StackPanel Spacing="12">
+          <TextBlock Text="推理引擎" Classes="section"/>
+          <Expander Header="whisper.cpp" HorizontalAlignment="Stretch"><StackPanel Spacing="8">
+            <TextBlock Text="计算后端" Classes="label"/>
+            <WrapPanel>
+              <ComboBox MinWidth="145" ItemsSource="{Binding Backends}" SelectedItem="{Binding Backend}" AutomationProperties.Name="推理后端" IsEnabled="{Binding !TestBackendCommand.IsRunning}" Margin="0,0,8,0"/>
+              <Button Content="测试后端" Command="{Binding TestBackendCommand}" Margin="0,0,8,0"/>
+              <Button Content="取消测试" Command="{Binding TestBackendCancelCommand}" IsVisible="{Binding TestBackendCommand.IsRunning}"/>
+            </WrapPanel>
+            <TextBlock Text="CPU 兼容性最广。auto 会自动选择，Vulkan 和 CUDA 需要相应驱动与运行库。" Classes="label"/>
+            <SelectableTextBlock Text="{Binding BackendTestResult}" TextWrapping="Wrap"/>
+            <Expander Header="运行诊断" HorizontalAlignment="Stretch"><SelectableTextBlock Text="{Binding BackendDetails}" TextWrapping="Wrap"/></Expander>
+          </StackPanel></Expander>
+          <Expander Header="CTranslate2" HorizontalAlignment="Stretch"><StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <StackPanel Spacing="4"><TextBlock Text="计算设备" Classes="label"/><ComboBox ItemsSource="{Binding CTranslateBackends}" SelectedItem="{Binding CTranslateBackend}" HorizontalAlignment="Stretch" AutomationProperties.Name="CTranslate2 后端" IsEnabled="{Binding !TestCTranslateCommand.IsRunning}"/></StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="运行精度" Classes="label"/><ComboBox ItemsSource="{Binding CTranslateComputeTypes}" SelectedItem="{Binding CTranslateComputeType}" HorizontalAlignment="Stretch" AutomationProperties.Name="CTranslate2 计算精度" IsEnabled="{Binding !TestCTranslateCommand.IsRunning}"/></StackPanel>
+            </Grid>
+            <TextBlock Text="运行精度可独立于模型文件设置。auto 在 CUDA 不可用时回退到 CPU。" Classes="label"/>
+            <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="测试后端" Command="{Binding TestCTranslateCommand}"/><Button Content="取消测试" Command="{Binding TestCTranslateCancelCommand}" IsVisible="{Binding TestCTranslateCommand.IsRunning}"/></StackPanel>
+            <SelectableTextBlock Text="{Binding CTranslateTestResult}" TextWrapping="Wrap"/>
+          </StackPanel></Expander>
+        </StackPanel></Border>
+        <Border Classes="card"><StackPanel Spacing="10">
+          <TextBlock Text="模型下载源" Classes="section"/>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <ComboBox ItemsSource="{Binding DownloadHosts}" SelectedItem="{Binding DownloadHost}" HorizontalAlignment="Stretch" AutomationProperties.Name="模型下载源" IsEnabled="{Binding !TestSourceCommand.IsRunning}"/>
+            <Button Grid.Column="1" Content="测试下载源" Command="{Binding TestSourceCommand}"/>
+            <Button Grid.Column="2" Content="取消测试" Command="{Binding TestSourceCancelCommand}" IsVisible="{Binding TestSourceCommand.IsRunning}"/>
+          </Grid>
+          <SelectableTextBlock Text="{Binding SourceTestResult}" TextWrapping="Wrap"/>
+        </StackPanel></Border>
+        <Border Classes="card"><StackPanel Spacing="12">
+          <TextBlock Text="资源与启动" Classes="section"/>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+            <StackPanel Spacing="6"><TextBlock Text="空闲后释放模型（秒）" Classes="label"/><NumericUpDown Value="{Binding IdleSeconds}" Minimum="0" Maximum="86400" FormatString="0" IsEnabled="{Binding !KeepLoaded}" AutomationProperties.Name="空闲卸载秒数"/><CheckBox Content="保持模型加载" IsChecked="{Binding KeepLoaded}"/></StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6"><TextBlock Text="任务与日志保留（天）" Classes="label"/><NumericUpDown Value="{Binding RetentionDays}" Minimum="1" Maximum="3650" FormatString="0" AutomationProperties.Name="保留天数"/><CheckBox Content="登录时启动到托盘" IsChecked="{Binding AutoStart}"/></StackPanel>
+          </Grid>
+        </StackPanel></Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <TextBlock Text="更改引擎、下载源或资源选项后，请保存设置。" Classes="label" VerticalAlignment="Center"/>
+      <Button Grid.Column="1" Content="保存设置" Classes="primary" Command="{Binding SaveSettingsCommand}" IsEnabled="{Binding !RestartApiCommand.IsRunning}"/>
+    </Grid>
+  </Grid>
+</UserControl>

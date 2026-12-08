@@ -18,10 +18,14 @@ public partial class MainViewModel
     [ObservableProperty] private string customKey = "";
     [ObservableProperty] private string createdSecret = "";
     [ObservableProperty] private bool allowAnonymous;
-    [ObservableProperty] private string keyMessage = "密钥变更立即生效，已接受的任务不会中断。";
+    [ObservableProperty] private string keyMessage = "";
     [ObservableProperty] private string backendTestResult = "测试会临时加载已安装模型，结束后释放资源。";
     [ObservableProperty] private string sourceTestResult = "测试所选源是否返回模型文件；不会下载整个模型。";
     [ObservableProperty] private string restartResult = "仅监听本机。重启 API 保留异步任务；进行中的同步 HTTP 请求可能中断。";
+    private string? createdKeyId;
+    [ObservableProperty] private bool keyMessageIsError;
+    partial void OnKeyMessageChanged(string value) => KeyMessageIsError = false;
+    private void ReportKeyError(string text) { KeyMessage = text; KeyMessageIsError = true; }
     private bool updatingPolicy;
     [ObservableProperty] private bool policySaving;
     public Task PolicyChange { get; private set; } = Task.CompletedTask;
@@ -43,7 +47,7 @@ public partial class MainViewModel
     {
         PolicySaving = true;
         try { await Task.Run(() => service.Store.SetAllowAnonymous(value)); KeyMessage = value ? "已允许不带密钥的本机请求。携带无效密钥的请求仍会拒绝。" : "已要求有效密钥；请为客户端配置一个已启用的密钥。"; OnPropertyChanged(nameof(ApiExample)); }
-        catch (Exception error) { KeyMessage = error.Message; updatingPolicy = true; AllowAnonymous = !value; updatingPolicy = false; }
+        catch (Exception error) { ReportKeyError(error.Message); updatingPolicy = true; AllowAnonymous = !value; updatingPolicy = false; }
         finally { PolicySaving = false; }
     }
     private void UpdateKeys(ApiKeyInfo[] keys, bool anonymous)
@@ -58,31 +62,31 @@ public partial class MainViewModel
         try
         {
             var result = await Task.Run(() => service.Store.CreateApiKey(KeyName, CustomKey.Length == 0 ? null : CustomKey));
-            CreatedSecret = result.Secret; KeyName = ""; CustomKey = "";
+            createdKeyId = result.Info.Id; CreatedSecret = result.Secret; KeyName = ""; CustomKey = "";
             KeyMessage = $"已创建“{result.Info.Name}”。完整密钥仅在此展示，请复制并保存。";
             await RefreshAsync(); SelectedKey = Keys.FirstOrDefault(key => key.Info.Id == result.Info.Id);
         }
-        catch (Exception error) { KeyMessage = error.Message; }
+        catch (Exception error) { ReportKeyError(error.Message); }
     }
     [RelayCommand] private async Task ToggleKey()
     {
         if (SelectedKey is not { } key) return;
         try { await Task.Run(() => service.Store.SetApiKeyEnabled(key.Info.Id, !key.Info.Enabled)); KeyMessage = key.Info.Enabled ? "密钥已停用。" : "密钥已启用。"; await RefreshAsync(); }
-        catch (Exception error) { KeyMessage = error.Message; }
+        catch (Exception error) { ReportKeyError(error.Message); }
     }
     [RelayCommand] private async Task DeleteKey()
     {
         if (SelectedKey is not { } key || Confirm is null || !await Confirm("删除 API 密钥", $"删除“{key.Name}”后，使用此密钥的客户端将无法继续调用。此操作无法撤销。")) return;
-        try { await Task.Run(() => service.Store.DeleteApiKey(key.Info.Id)); CreatedSecret = ""; KeyMessage = "密钥已删除。"; await RefreshAsync(); }
-        catch (Exception error) { KeyMessage = error.Message; }
+        try { await Task.Run(() => service.Store.DeleteApiKey(key.Info.Id)); if (createdKeyId == key.Info.Id) HideSecret(); KeyMessage = "密钥已删除。"; await RefreshAsync(); }
+        catch (Exception error) { ReportKeyError(error.Message); }
     }
     [RelayCommand] private async Task CopySecret()
     {
         if (!HasSecret) return;
         try { await Clipboard!(CreatedSecret); KeyMessage = "密钥已复制，请妥善保存；完成后点击隐藏。"; }
-        catch (Exception error) { KeyMessage = error.Message; }
+        catch (Exception error) { ReportKeyError(error.Message); }
     }
-    [RelayCommand] private void HideSecret() => CreatedSecret = "";
+    [RelayCommand] private void HideSecret() { CreatedSecret = ""; createdKeyId = null; KeyMessage = "完整密钥已隐藏。"; }
     [RelayCommand(IncludeCancelCommand = true)] private async Task TestBackend(CancellationToken cancellationToken)
     {
         var selected = Backend; BackendTestResult = $"正在测试 {selected}，最长 60 秒…";

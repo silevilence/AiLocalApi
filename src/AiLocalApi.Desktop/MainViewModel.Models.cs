@@ -22,14 +22,26 @@ public partial class MainViewModel
     partial void OnModelTierChanged(string value) => _ = RefreshAsync();
     partial void OnModelLanguageChanged(string value) => _ = RefreshAsync();
     partial void OnModelQuantizationChanged(string value) => _ = RefreshAsync();
+    private ModelRow DescribeModel(CatalogModel model, bool installed, string? defaultModel)
+    {
+        var summary = $"{model.Engine} · {(model.Multilingual ? "多语言" : "仅英语")} · {(model.SupportsTranslation ? "可翻译为英文" : "仅转写")} · {model.Quantization} · 下载 {model.Size / 1048576d:F1} MiB";
+        var isDefault = installed && defaultModel == model.Id;
+        var state = installed ? $"已安装{(isDefault ? " · 默认" : "")}{(service.LoadedModel == model.Id ? " · 已加载" : "")}" : "可下载";
+        var progress = service.Models.Progress.GetValueOrDefault(model.Id);
+        var downloading = progress?.State is "connecting" or "downloading" or "verifying";
+        if (!installed && progress is not null && progress.State != "available")
+            state = $"{Localize(progress.State)} · {progress.Received / 1048576d:F1} / {model.Size / 1048576d:F1} MiB {progress.Error}".TrimEnd();
+        return new(model.Id, summary, state, installed, downloading, isDefault);
+    }
+
     private bool MatchesFilter(CatalogModel model) =>
         (ModelEngine == "全部引擎" || model.Engine == ModelEngine) &&
         (ModelTier == "全部档位" || model.Tier.Replace(".en", "") == ModelTier) &&
         (ModelLanguage == "全部语言" || model.Multilingual == (ModelLanguage == "多语言")) &&
         (ModelQuantization == "全部量化" || model.Quantization == ModelQuantization);
     [RelayCommand] private void ResetModelFilters() { ModelEngine = "全部引擎"; ModelTier = "全部档位"; ModelLanguage = "全部语言"; ModelQuantization = "全部量化"; }
-    [RelayCommand] private async Task ImportBundle() { var path = await PickDirectory!(); if (path is not null) await Run(() => Task.Run(() => service.Models.ImportAsync(path)), "模型包全部文件校验通过，已导入。"); }
-    [RelayCommand] private async Task CopyModelId() { if (SelectedModel is { } model && Clipboard is not null) await Clipboard(model.Id); }
+    [RelayCommand] private async Task ImportBundle() { var path = await PickDirectory!("选择 CTranslate2 模型包目录"); if (path is not null) await Run(() => Task.Run(() => service.Models.ImportAsync(path)), "模型包全部文件校验通过，已导入。"); }
+    [RelayCommand] private async Task CopyModelId() { if (SelectedModel is { } model && Clipboard is not null) await Run(() => Clipboard(model.Id), $"已复制模型 ID：{model.Id}"); }
 
     public string[] CTranslateBackends { get; } = ["cpu", "auto", "cuda"];
     [ObservableProperty] private string cTranslateBackend = "cpu";

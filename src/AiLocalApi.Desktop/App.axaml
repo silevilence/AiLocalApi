@@ -1,1 +1,62 @@
-<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="AiLocalApi.Desktop.App" RequestedThemeVariant="Light"><Application.Styles><FluentTheme/></Application.Styles></Application>
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AiLocalApi.Desktop.App" RequestedThemeVariant="Light">
+  <Application.Resources>
+    <Color x:Key="SystemAccentColor">#12685F</Color>
+    <SolidColorBrush x:Key="Ink">#152F35</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#4E666B</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#D3DFDD</SolidColorBrush>
+    <SolidColorBrush x:Key="Accent">#12685F</SolidColorBrush>
+    <SolidColorBrush x:Key="CanvasBrush">#F4F7F6</SolidColorBrush>
+    <StreamGeometry x:Key="WaveMark">M0 12H4V20H0Z M7 5H11V27H7Z M14 0H18V32H14Z M21 8H25V24H21Z M28 13H32V19H28Z</StreamGeometry>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme/>
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Background" Value="{StaticResource CanvasBrush}"/>
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="18"/>
+    </Style>
+    <Style Selector="Border.status">
+      <Setter Property="Background" Value="#E8EDF0"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Padding" Value="6,2"/>
+    </Style>
+    <Style Selector="Border.status.done"><Setter Property="Background" Value="#D4EDE1"/></Style>
+    <Style Selector="Border.status.failed"><Setter Property="Background" Value="#F9E3DD"/></Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E5F2EC"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+    <Style Selector="TextBlock.heading"><Setter Property="FontSize" Value="23"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="TextBlock.section"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style Selector="Button">
+      <Setter Property="MinHeight" Value="35"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="Padding" Value="13,6"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{StaticResource Accent}"/><Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+      <Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#105B53"/><Setter Property="Foreground" Value="White"/></Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#104842"/><Setter Property="Foreground" Value="White"/></Style>
+    <Style Selector="Button.danger"><Setter Property="Foreground" Value="#A82E32"/></Style>
+    <Style Selector="TextBox, ComboBox, NumericUpDown">
+      <Setter Property="MinHeight" Value="35"/><Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#B7CAC6"/><Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+    <Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="CornerRadius" Value="6"/></Style>
+    <Style Selector="ScrollViewer"><Setter Property="AllowAutoHide" Value="False"/><Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/></Style>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AiLocalApi.Desktop.DataSetupWindow" Title="AiLocalApi · 首次运行"
+        Width="570" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterScreen">
+  <StackPanel Margin="26" Spacing="18">
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <Border Width="34" Height="34" CornerRadius="8" Background="#D6EEE2"><PathIcon Data="{StaticResource WaveMark}" Width="21" Height="21" Foreground="{StaticResource Accent}"/></Border>
+      <TextBlock Text="AiLocalApi" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel Spacing="5"><TextBlock Text="设置数据目录" Classes="heading"/><TextBlock Text="配置、任务记录和日志会保存在这里。卸载应用后，这些数据仍会保留。" Classes="label"/></StackPanel>
+    <Border Classes="card"><StackPanel Spacing="8">
+      <TextBlock Text="数据目录" Classes="section"/>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"><TextBox x:Name="DirectoryInput" AutomationProperties.Name="数据目录"/><Button Grid.Column="1" Content="浏览…" Click="BrowseDirectory"/></Grid>
+      <TextBlock Text="模型可在进入工作台后单独选择存储位置。" Classes="label"/>
+      <SelectableTextBlock x:Name="DirectoryError" IsVisible="False" Foreground="#A82E32" TextWrapping="Wrap"/>
+    </StackPanel></Border>
+    <Button Content="保存并进入工作台" Classes="primary" HorizontalAlignment="Right" Click="StartWorkspace" IsDefault="True"/>
+  </StackPanel>
+</Window>

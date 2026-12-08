@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AiLocalApi.Desktop" x:Class="AiLocalApi.Desktop.ModelsPage" x:DataType="local:MainViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Spacing="4"><TextBlock Text="模型库" Classes="heading"/><TextBlock Text="{Binding DirectoryLabel}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}" ToolTip.Tip="{Binding DirectoryLabel}"/></StackPanel>
+      <Button Grid.Column="1" Classes.primary="{Binding !HasDirectory}" Content="选择模型目录" Command="{Binding ChooseDirectoryCommand}" VerticalAlignment="Center"/>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="1.2*,*,*,*,Auto" ColumnSpacing="8">
+      <ComboBox ItemsSource="{Binding ModelEngines}" SelectedItem="{Binding ModelEngine}" HorizontalAlignment="Stretch" AutomationProperties.Name="筛选推理引擎"/>
+      <ComboBox Grid.Column="1" ItemsSource="{Binding ModelTiers}" SelectedItem="{Binding ModelTier}" HorizontalAlignment="Stretch" AutomationProperties.Name="筛选模型档位"/>
+      <ComboBox Grid.Column="2" ItemsSource="{Binding ModelLanguages}" SelectedItem="{Binding ModelLanguage}" HorizontalAlignment="Stretch" AutomationProperties.Name="筛选语言能力"/>
+      <ComboBox Grid.Column="3" ItemsSource="{Binding ModelQuantizations}" SelectedItem="{Binding ModelQuantization}" HorizontalAlignment="Stretch" AutomationProperties.Name="筛选模型量化"/>
+      <Button Grid.Column="4" Content="重置筛选" Command="{Binding ResetModelFiltersCommand}"/>
+    </Grid>
+    <Grid Grid.Row="2" ColumnDefinitions="3*,2*" ColumnSpacing="14">
+      <Border Classes="card" Padding="12">
+        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+          <Grid ColumnDefinitions="*,Auto" Margin="4,2"><TextBlock Text="可选模型" Classes="section"/><TextBlock Grid.Column="1" Text="{Binding Models.Count, StringFormat='共 {0} 个'}" Classes="label"/></Grid>
+          <ListBox Grid.Row="1" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" AutomationProperties.Name="可选模型">
+            <ListBox.ItemTemplate><DataTemplate x:DataType="local:ModelRow">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="2,6">
+                <StackPanel Spacing="5"><TextBlock Text="{Binding Id}" FontWeight="SemiBold" FontSize="16"/><TextBlock Classes="label" Text="{Binding Summary}"/></StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding ListState}" FontSize="12" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Grid.Row="1" IsVisible="{Binding !HasModels}" Text="没有匹配的模型。调整上方条件或重置筛选。" Classes="label" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Classes="card" Padding="14">
+        <ScrollViewer><StackPanel Spacing="14" Margin="0,0,6,0">
+          <StackPanel Spacing="7" IsVisible="{Binding HasModels}">
+            <TextBlock Text="所选模型" Classes="label"/><SelectableTextBlock Text="{Binding SelectedModel.Id}" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <SelectableTextBlock Text="{Binding SelectedModel.State}" TextWrapping="Wrap"/>
+            <Button Content="下载模型" Classes="primary" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}"/>
+            <Button Content="取消下载" Command="{Binding CancelDownloadCommand}" IsVisible="{Binding CanCancelDownload}"/>
+            <Button Content="设为默认模型" Classes="primary" Command="{Binding SetDefaultCommand}" IsVisible="{Binding CanSetDefault}"/>
+            <Button Content="前往转写" Classes="primary" Command="{Binding OpenJobsCommand}" IsVisible="{Binding SelectedModel.IsDefault}"/>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Content="释放模型" ToolTip.Tip="从运行内存中卸载，保留本地模型文件" Command="{Binding UnloadCommand}" IsVisible="{Binding CanUnload}"/>
+              <Button Content="删除文件" Classes="danger" Command="{Binding DeleteModelCommand}" IsVisible="{Binding CanDeleteModel}"/>
+            </StackPanel>
+            <Expander Header="来源与 API ID" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="8"><SelectableTextBlock Text="{Binding SelectedModelDetails}" TextWrapping="Wrap" FontSize="12"/><Button Content="复制模型 ID" Command="{Binding CopyModelIdCommand}"/></StackPanel>
+            </Expander>
+          </StackPanel>
+          <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="0,12,0,0">
+            <StackPanel Spacing="8"><TextBlock Text="从本机导入" Classes="section"/>
+              <TextBlock Text="导入已有的 .bin 文件或 CTranslate2 模型包，应用会校验文件。" Classes="label"/>
+              <WrapPanel><Button Content="导入 .bin" Command="{Binding ImportCommand}" IsEnabled="{Binding HasDirectory}" Margin="0,0,6,6"/><Button Content="导入模型包" Command="{Binding ImportBundleCommand}" IsEnabled="{Binding HasDirectory}" Margin="0,0,0,6"/></WrapPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel></ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

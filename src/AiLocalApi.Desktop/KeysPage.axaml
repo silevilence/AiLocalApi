@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:conv="using:Avalonia.Data.Converters" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AiLocalApi.Desktop" x:Class="AiLocalApi.Desktop.KeysPage" x:DataType="local:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="SelectableTextBlock.feedback"><Setter Property="Foreground" Value="{StaticResource Accent}"/></Style>
+    <Style Selector="SelectableTextBlock.feedback.error"><Setter Property="Foreground" Value="#A82E32"/></Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+    <TextBlock Text="API 密钥" Classes="heading"/>
+    <ScrollViewer Grid.Row="1" x:Name="KeysScroll"><StackPanel Margin="0,0,16,8" Spacing="12">
+      <Border Classes="card"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+        <StackPanel Spacing="6"><TextBlock Text="允许匿名访问" Classes="section"/><TextBlock Text="关闭后，本机客户端须提供有效密钥。健康检查始终开放。更改立即生效。" Classes="label"/></StackPanel>
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AllowAnonymous}" IsEnabled="{Binding !PolicySaving}" AutomationProperties.Name="允许不带密钥的请求" OnContent="允许" OffContent="禁止" VerticalAlignment="Center"/>
+      </Grid></Border>
+      <Border Classes="card"><StackPanel Spacing="10">
+        <TextBlock Text="创建密钥" Classes="section"/>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <StackPanel Spacing="5"><TextBlock Text="客户端名称" Classes="label"/><TextBox Watermark="例如：桌面客户端" Text="{Binding KeyName}" MaxLength="80" AutomationProperties.Name="密钥名称"/></StackPanel>
+          <StackPanel Grid.Column="1" Spacing="5"><TextBlock Text="自定义密钥（可选）" Classes="label"/><TextBox Watermark="留空自动生成" Text="{Binding CustomKey}" PasswordChar="●" MaxLength="256" AutomationProperties.Name="自定义密钥"/></StackPanel>
+        </Grid>
+        <TextBlock Text="自定义密钥需包含 16–256 个无空白 ASCII 字符。" Classes="label"/>
+        <Button Content="创建密钥" Classes="primary" Command="{Binding CreateKeyCommand}" IsEnabled="{Binding !HasSecret}"/>
+        <Border IsVisible="{Binding HasSecret}" Background="#E7F4EC" Padding="12" CornerRadius="6"><StackPanel Spacing="8">
+          <TextBlock Text="请保存密钥，隐藏后无法再次查看。" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBox Text="{Binding CreatedSecret}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" AutomationProperties.Name="新建密钥（仅本次显示）"/>
+          <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="复制密钥" Command="{Binding CopySecretCommand}"/><Button Content="已保存，隐藏密钥" Command="{Binding HideSecretCommand}"/></StackPanel>
+        </StackPanel></Border>
+      </StackPanel></Border>
+      <Border Classes="card"><StackPanel Spacing="10">
+        <TextBlock Text="已有密钥" Classes="section"/>
+        <TextBlock IsVisible="{Binding !HasKeys}" Text="尚无密钥。可在上方为每个客户端创建独立密钥。" Classes="label"/>
+        <ListBox ItemsSource="{Binding Keys}" SelectedItem="{Binding SelectedKey}" MaxHeight="240" IsVisible="{Binding HasKeys}" AutomationProperties.Name="API 密钥列表">
+          <ListBox.ItemTemplate><DataTemplate x:DataType="local:KeyRow"><StackPanel Margin="2,4" Spacing="4"><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Detail}" Classes="label"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasSelectedKey}"><Button Content="{Binding ToggleKeyLabel}" Command="{Binding ToggleKeyCommand}"/><Button Content="删除密钥" Classes="danger" Command="{Binding DeleteKeyCommand}"/></StackPanel>
+      </StackPanel></Border>
+    </StackPanel></ScrollViewer>
+    <SelectableTextBlock Grid.Row="2" IsVisible="{Binding KeyMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" Text="{Binding KeyMessage}" TextWrapping="Wrap" Classes="feedback" Classes.error="{Binding KeyMessageIsError}"/>
+  </Grid>
+</UserControl>

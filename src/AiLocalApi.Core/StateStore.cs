@@ -10,7 +10,7 @@ public sealed record ModelInfo(string Id, string Path, string Sha256, long Size,
     public bool SupportsLanguage(string? language) => language is null or "en" ||
         Multilingual && (language != "yue" || Id.Contains("large-v3", StringComparison.Ordinal));
 }
-public sealed record Job(string Id, string Model, string Input, TranscriptionOptions Options, string State, string Stage, DateTimeOffset Created, DateTimeOffset Updated, int Attempts = 0, string? Error = null, Transcript? Result = null, string Engine = InferenceEngines.WhisperCpp);
+public sealed record Job(string Id, string Model, string Input, TranscriptionOptions Options, string State, string Stage, DateTimeOffset Created, DateTimeOffset Updated, int Attempts = 0, string? Error = null, Transcript? Result = null, string Engine = InferenceEngines.WhisperCpp, string? FileName = null);
 
 public sealed partial class StateStore
 {
