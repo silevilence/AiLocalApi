@@ -30,7 +30,7 @@ dotnet restore AiLocalApi.slnx --locked-mode
 
 发行仅保留 Windows x64 推理库；FFmpeg 保留音频解码实际依赖的 `avcodec`、`avformat`、`avutil`、`swresample` 四个共享库及许可证。`check-assets.ps1` 检查便携包布局、唯一 .NET 运行时及这些依赖，拒绝重复 Worker 目录、其他架构库和多余 FFmpeg 库。`publish-sandbox.ps1` 复用相同发布入口，确保干净环境验证与正式包布局一致。
 
-2026-10-29 本地打包对比：安装包从正式 V0.2.0 的 207.6 MiB 降至 137.7 MiB，便携包从 200.3 MiB 降至 130.4 MiB，展开后从 490.0 MiB 降至 314.5 MiB。49 项测试、多格式转写、CPU/Vulkan 及无系统 .NET 的 Sandbox 安装版/便携版/API 验证通过，见[体积与验收记录](verification/package-slim-2026-10-29.json)。优化包仅用于本地验证，未发布；旧布局到新布局的自动升级仍需在下次发布前复验。
+2026-10-29 本地打包对比：安装包从正式 V0.2.0 的 207.6 MiB 降至 137.7 MiB，便携包从 200.3 MiB 降至 130.4 MiB，展开后从 490.0 MiB 降至 314.5 MiB。49 项测试、多格式转写、CPU/Vulkan 及无系统 .NET 的 Sandbox 安装版/便携版/API 验证通过，见[体积与验收记录](verification/package-slim-2026-10-29.json)。2026-12-09 在禁网 Windows Sandbox 中复验了旧布局升级：以 SHA-256 匹配 GitHub 正式 V0.2.0 的绿色包为起点，通过本地更新源升级到 V0.2.1 候选包。重启后使用新的共享运行时布局，原端口、模型和历史结果均保留，升级前后各完成一次真实音频转写。
 
 ## 数据、自启与更新
 
