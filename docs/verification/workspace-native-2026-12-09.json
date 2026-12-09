@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-09",
+  "platform": "Windows Sandbox x64，禁用网络和 vGPU",
+  "revisions": {
+    "baseline": "590ee20",
+    "candidate": "bc3ee30",
+    "baselinePackage": "0.2.0",
+    "localTestPackage": "0.2.1"
+  },
+  "installedUpgrade": [
+    "PASS: startup is opt-in",
+    "PASS: API version=0.2.0",
+    "PASS: mode=安装版",
+    "PASS: stable launch entry",
+    "PASS: persisted job 2e8231bcc3fd40a7bb3c8c8cce140f1b",
+    "PASS: real transcription before update",
+    "PASS: single instance activation",
+    "PASS: startup remains disabled before update",
+    "PASS: idle when update requested",
+    "PASS: API version=0.2.1",
+    "PASS: mode preserved after update",
+    "PASS: previous result preserved",
+    "PASS: settings and model preserved",
+    "PASS: update does not enable startup without opt-in",
+    "PASS: persisted job 02ef3fd5808046bf83e2b9fc38aafe38",
+    "PASS: graceful exit releases API port"
+  ],
+  "portableUpgrade": [
+    "PASS: startup is opt-in",
+    "PASS: API version=0.2.0",
+    "PASS: mode=绿色版",
+    "PASS: stable launch entry",
+    "PASS: persisted job 15a5f776eee34417886675631d2758f2",
+    "PASS: real transcription before update",
+    "PASS: single instance activation",
+    "PASS: startup remains disabled before update",
+    "PASS: idle when update requested",
+    "PASS: API version=0.2.1",
+    "PASS: mode preserved after update",
+    "PASS: previous result preserved",
+    "PASS: settings and model preserved",
+    "PASS: update does not enable startup without opt-in",
+    "PASS: persisted job 5e05fdacd9a6463581b53042b6bcc464",
+    "PASS: graceful exit releases API port"
+  ],
+  "audioPicker": [
+    "PASS native picker 选择转写音频 -> ",
+    "PASS native picker 选择转写音频 -> C:\\Users\\WDAGUtilityAccount\\Documents\\jfk.wav",
+    "PASS new job 37216fb94da247659484727784cfdb07 completed; cancellation left history intact"
+  ],
+  "export": [
+    "PASS native picker 导出转写结果 -> C:\\User Data\\dialog-export.txt",
+    "PASS actual transcript export: And so my fellow Americans ask not what your country can do for you, ask what you can do for your country."
+  ],
+  "modelPickersAndStartup": [
+    "PASS native picker 选择模型存储目录 -> C:\\本地 模型",
+    "PASS native picker 导入已支持的 whisper.cpp 模型 -> C:\\Users\\WDAGUtilityAccount\\Documents\\ggml-tiny.bin",
+    "PASS native picker 选择 CTranslate2 模型包目录 -> C:\\Users\\WDAGUtilityAccount\\Documents\\ct2-tiny",
+    "PASS actual HKCU Run entry enabled=True",
+    "PASS actual HKCU Run entry enabled=False",
+    "PASS actual HKCU Run entry enabled=True"
+  ],
+  "login": {
+    "mode": "安装版",
+    "runValue": "\"C:\\Installed UX\\AiLocalApi.exe\" --tray",
+    "version": "0.2.1",
+    "bootAfter": "2026-12-09T02:15:58.779157Z",
+    "visibleWindow": false,
+    "arguments": "\"C:\\Installed UX\\current\\AiLocalApi.Desktop.exe\" --tray",
+    "bootBefore": "2026-12-09T02:03:04.388963Z",
+    "mainWindowHandle": 0,
+    "user": "WDAGUtilityAccount"
+  },
+  "startupFailure": "PASS actual startup error and recovery instructions:  无法打开工作台 请检查数据目录（AILOCAL_DATA）的路径和写入权限，并确认应用版本与数据库兼容。 Cannot create 'C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\AiLocalApiUXStartupProbe\\regular-file' because a file or directory with the same name already exists.",
+  "tray": {
+    "pause": "健康接口 accepting=false",
+    "resume": "健康接口 accepting=true",
+    "open": "检测到管理窗口",
+    "exit": "PASS shell tray menu exit stopped the verified application"
+  },
+  "firstRun": {
+    "directory": "C:\\Users\\WDAGUtilityAccount\\Documents\\会议数据",
+    "version": "0.2.1",
+    "mode": "安装版",
+    "window": "AiLocalApi · 本地语音工作台"
+  }
+}
